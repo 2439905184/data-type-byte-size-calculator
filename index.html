@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据类型字节大小计算器</title>
+    <style>
+        #display,
+        #showbits {
+            border: solid 1px;
+            height: 10mm;
+        }
+
+        /* 添加按钮网格对齐样式 */
+        .button-grid {
+            display: grid;
+            gap: 5px;
+            margin: 10px 0;
+        }
+
+        .operator-grid {
+            grid-template-columns: repeat(5, 1fr);
+        }
+
+        .type-grid-1 {
+            grid-template-columns: repeat(5, 1fr);
+        }
+
+        .type-grid-2 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .type-grid-3 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        button {
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+        }
+    </style>
+
+</head>
+
+<body>
+    <h1 align="center">数据类型字节大小计算器</h1>
+    <p>用于计算不同数据类型的字节大小</p>
+    <p id="display"></p>
+    <h2>字节大小</h2>
+    <p id="showbits"></p>
+    <div>
+        <button onclick="cls()">清屏</button>
+        <button onclick="back()">&lt;-</button>
+    </div>
+
+    <div class="button-grid operator-grid">
+        <button onclick="addOperator('+')">+</button>
+        <button onclick="addOperator('-')">-</button>
+        <button onclick="addOperator('*')">*</button>
+        <button onclick="addOperator('/')">/</button>
+
+        <button onclick="calcuate()">=</button>
+    </div>
+    <div class="button-grid type-grid-1">
+        <button onclick="put('char')">char</button>
+        <button onclick="put('uint8')">uint8</button>
+        <button onclick="put('uint16')">uint16</button>
+        <button onclick="put('uint32')">uint32</button>
+        <button onclick="put('uint64')">uint64</button>
+    </div>
+    <div class="button-grid type-grid-2">
+        <button onclick="put('int8')">int8</button>
+        <button onclick="put('int16')">int16</button>
+        <button onclick="put('int32')">int32</button>
+        <button onclick="put('int64')">int64</button>
+    </div>
+    <div class="button-grid type-grid-3">
+        <button onclick="put('int')">int</button>
+        <button onclick="put('float')">float</button>
+        <button onclick="put('long')">long</button>
+        <button onclick="put('double')">double</button>
+    </div>
+    <h2>数据类型字节占用大小表格</h2>
+    <table id="table" border="1px">
+        <tr>
+            <th>数据类型</th>
+            <th>占用大小</th>
+        </tr>
+    </table>
+    <script>
+        const table = document.getElementById("table");
+        var dataTypes = {
+            "char": 1,
+            "uint8": 1,
+            "uint16": 2,
+            "uint32": 4,
+            "uint64": 8,
+            "int8": 1,
+            "int16": 2,
+            "int32": 4,
+            "int64": 8,
+            "int": 4,
+            "float": 4,
+            "long": 4,
+            "double": 8
+        }
+        for (var i in dataTypes) {
+            var row = table.insertRow();  // 创建新行
+            var cell1 = row.insertCell(0);  // 第一列：数据类型
+            var cell2 = row.insertCell(1);  // 第二列：占用大小
+            cell1.innerHTML = i;
+            cell2.innerHTML = dataTypes[i];
+        }
+        const display = document.getElementById("display");
+        const showbits = document.getElementById("showbits");
+        function put(type) {
+            display.innerHTML += type;
+            showbits.innerHTML += dataTypes[type];
+        }
+        function addOperator(operator) {
+            display.innerHTML += operator;
+            showbits.innerHTML += operator;
+        }
+        function calcuate() {
+            if (showbits.innerHTML == "") {
+                return;
+            }
+            var result = new Function("return " + showbits.innerHTML)();
+            showbits.innerHTML = result;
+        }
+        function cls() {
+            display.innerHTML = "";
+            showbits.innerHTML = "";
+        }
+        function back() {
+    // 从显示区域删除最后一个数据类型
+    let displayText = display.innerHTML;
+    let bitsText = showbits.innerHTML;
+    
+    // 如果显示区域不为空
+    if (displayText.length > 0) {
+        // 获取所有数据类型名称，按长度从长到短排序，以便优先匹配长名称
+        const typeNames = Object.keys(dataTypes).sort((a, b) => b.length - a.length);
+        
+        // 查找最后一个数据类型
+        let lastType = null;
+        let lastTypePos = -1;
+        
+        // 从字符串末尾开始查找数据类型
+        for (let type of typeNames) {
+            if (displayText.endsWith(type)) {
+                lastType = type;
+                lastTypePos = displayText.length - type.length;
+                break;
+            }
+        }
+        
+        if (lastType) {
+            // 删除找到的数据类型名称和对应的字节数
+            display.innerHTML = displayText.substring(0, lastTypePos);
+            
+            // 计算对应要删除的字节数长度
+            let bitsToCut = dataTypes[lastType].toString().length;
+            if (bitsText.length >= bitsToCut) {
+                showbits.innerHTML = bitsText.substring(0, bitsText.length - bitsToCut);
+            } else {
+                showbits.innerHTML = "";
+            }
+        } else {
+            // 如果没有找到数据类型，删除最后一个字符
+            display.innerHTML = displayText.substring(0, displayText.length - 1);
+            showbits.innerHTML = bitsText.substring(0, bitsText.length - 1);
+        }
+    }
+}
+        // function back() {
+        //     // 删除输入的数据类型字符串，而不是单个字符
+        //     // display.innerHTML = display.innerHTML.substring(0, display.innerHTML.length - 1);
+        //     showbits.innerHTML = showbits.innerHTML.substring(0, showbits.innerHTML.length - 1);
+        // }
+    </script>
+</body>
+
+</html>
